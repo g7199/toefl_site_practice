@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOEFL Reading</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .upload-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .upload-container {
+            background: white;
+            color: #333;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        .upload-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #2c5282;
+        }
+        
+        .upload-subtitle {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .file-upload-area {
+            border: 3px dashed #cbd5e0;
+            border-radius: 8px;
+            padding: 40px 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background-color: #f8f9fa;
+        }
+        
+        .file-upload-area:hover {
+            border-color: #3182ce;
+            background-color: #ebf8ff;
+        }
+        
+        .file-upload-area.dragover {
+            border-color: #2c5282;
+            background-color: #e6f3ff;
+        }
+        
+        .upload-icon {
+            font-size: 48px;
+            color: #cbd5e0;
+            margin-bottom: 15px;
+        }
+        
+        .upload-text {
+            font-size: 18px;
+            color: #4a5568;
+            margin-bottom: 10px;
+        }
+        
+        .upload-subtext {
+            font-size: 14px;
+            color: #718096;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-block;
+            margin: 0 10px;
+        }
+        
+        .btn-primary {
+            background-color: #2c5282;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2a4f7a;
+        }
+        
+        .btn-secondary {
+            background-color: #e2e8f0;
+            color: #4a5568;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #cbd5e0;
+        }
+        
+        .test-screen {
+            display: none;
+        }
+        
+        .header {
+            background-color: #2c5282;
+            color: white;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .main-container {
+            display: flex;
+            height: calc(100vh - 60px);
+        }
+        
+        .passage-panel {
+            flex: 1;
+            background-color: white;
+            border-right: 2px solid #e2e8f0;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        .passage-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .passage-content {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #2d3748;
+            text-align: justify;
+        }
+        
+        .passage-content p {
+            margin-bottom: 16px;
+        }
+        
+        .question-panel {
+            flex: 1;
+            background-color: white;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        .question-container {
+            margin-bottom: 30px;
+        }
+        
+        .question-number {
+            background-color: #2c5282;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+        
+        .question-text {
+            font-size: 16px;
+            line-height: 1.5;
+            color: #2d3748;
+            margin-bottom: 20px;
+        }
+        
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .option {
+            display: flex;
+            align-items: flex-start;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background-color: white;
+        }
+        
+        .option:hover {
+            border-color: #3182ce;
+            background-color: #ebf8ff;
+        }
+        
+        .option.selected {
+            border-color: #2c5282;
+            background-color: #e6f3ff;
+        }
+        
+        .option-radio {
+            width: 18px;
+            height: 18px;
+            border: 2px solid #cbd5e0;
+            border-radius: 50%;
+            margin-right: 12px;
+            margin-top: 2px;
+            flex-shrink: 0;
+            position: relative;
+        }
+        
+        .option.selected .option-radio {
+            border-color: #2c5282;
+        }
+        
+        .option.selected .option-radio::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 8px;
+            height: 8px;
+            background-color: #2c5282;
+            border-radius: 50%;
+        }
+        
+        /* Summary Question Styles */
+        .summary-container {
+            background-color: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .summary-header {
+            font-size: 16px;
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .summary-instruction {
+            font-size: 14px;
+            color: #4a5568;
+            margin-bottom: 20px;
+            text-align: center;
+            font-style: italic;
+        }
+        
+        .summary-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .summary-option {
+            display: flex;
+            align-items: flex-start;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background-color: white;
+            position: relative;
+        }
+        
+        .summary-option:hover {
+            border-color: #3182ce;
+            background-color: #ebf8ff;
+        }
+        
+        .summary-option.selected {
+            border-color: #2c5282;
+            background-color: #e6f3ff;
+        }
+        
+        .summary-checkbox {
+            width: 18px;
+            height: 18px;
+            border: 2px solid #cbd5e0;
+            border-radius: 3px;
+            margin-right: 12px;
+            margin-top: 2px;
+            flex-shrink: 0;
+            position: relative;
+        }
+        
+        .summary-option.selected .summary-checkbox {
+            border-color: #2c5282;
+            background-color: #2c5282;
+        }
+        
+        .summary-option.selected .summary-checkbox::after {
+            content: '✓';
+            position: absolute;
+            top: -2px;
+            left: 2px;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .summary-counter {
+            background-color: #2c5282;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            margin-bottom: 15px;
+            text-align: center;
+            display: inline-block;
+        }
+        
+        .option-text {
+            font-size: 15px;
+            line-height: 1.4;
+            color: #2d3748;
+        }
+        
+        .navigation {
+            position: fixed;
+            bottom: 0;
+            right: 0;
+            background-color: #2c5282;
+            padding: 15px 20px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .nav-button {
+            background-color: white;
+            color: #2c5282;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.2s ease;
+        }
+        
+        .nav-button:hover:not(:disabled) {
+            background-color: #f7fafc;
+        }
+        
+        .nav-button:disabled {
+            background-color: #e2e8f0;
+            color: #a0aec0;
+            cursor: not-allowed;
+        }
+        
+        .progress-info {
+            position: fixed;
+            top: 65px;
+            right: 20px;
+            background-color: white;
+            padding: 10px 15px;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            font-size: 14px;
+            color: #2d3748;
+        }
+        
+        .results-screen {
+            display: none;
+            padding: 20px;
+            background-color: white;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        
+        .results-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 8px;
+        }
+        
+        .results-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .results-subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .answer-summary {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .question-result {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            padding: 20px;
+        }
+        
+        .question-result-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .question-result-number {
+            background-color: #2c5282;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        
+        .question-result-type {
+            background-color: #e6f3ff;
+            color: #2c5282;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        .question-result-text {
+            font-size: 16px;
+            color: #2d3748;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .selected-answer {
+            background-color: #e6f3ff;
+            border: 2px solid #2c5282;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        
+        .selected-answer-label {
+            font-size: 14px;
+            font-weight: bold;
+            color: #2c5282;
+            margin-bottom: 5px;
+        }
+        
+        .selected-answer-text {
+            color: #2d3748;
+            line-height: 1.4;
+        }
+        
+        .no-answer {
+            background-color: #fff5f5;
+            border: 2px solid #feb2b2;
+            border-radius: 6px;
+            padding: 12px;
+            color: #c53030;
+            font-style: italic;
+            text-align: center;
+        }
+        
+        .summary-selections {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .summary-selection-item {
+            background-color: #e6f3ff;
+            border: 1px solid #2c5282;
+            border-radius: 4px;
+            padding: 10px;
+            color: #2d3748;
+        }
+        
+        .results-actions {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+        }
+        
+        .btn-large {
+            padding: 15px 30px;
+            font-size: 18px;
+            margin: 0 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="upload-screen" id="upload-screen">
+        <div class="upload-container">
+            <h1 class="upload-title">TOEFL Reading Practice</h1>
+            <p class="upload-subtitle">Upload your JSON file to start practicing</p>
+            
+            <div class="file-upload-area" id="file-upload-area" onclick="document.getElementById('file-input').click()">
+                <div class="upload-icon">📄</div>
+                <div class="upload-text">Drop JSON file here or click to browse</div>
+                <div class="upload-subtext">Supports .json files only</div>
+            </div>
+            
+            <input type="file" id="file-input" class="file-input" accept=".json" onchange="handleFileUpload(event)">
+            
+            <div style="margin-top: 20px;">
+                <button class="btn btn-secondary" onclick="downloadSampleJson()">Download Sample JSON</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="test-screen" id="test-screen">
+        <div class="header">
+            TOEFL iBT® Reading
+        </div>
+        
+        <div class="progress-info">
+            Question <span id="current-question">1</span> of <span id="total-questions">1</span>
+        </div>
+        
+        <div class="main-container">
+            <div class="passage-panel">
+                <div class="passage-title" id="passage-title">
+                    Loading passage...
+                </div>
+                <div class="passage-content" id="passage-content">
+                    <p>Please load JSON data to display the passage.</p>
+                </div>
+            </div>
+            
+            <div class="question-panel">
+                <div class="question-container">
+                    <div class="question-number">Question <span id="question-num">1</span></div>
+                    <div class="question-text" id="question-text">
+                        Please load JSON data to display questions.
+                    </div>
+                    <div class="options-container" id="options-container">
+                        <!-- Options will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="navigation">
+            <button class="nav-button" id="prev-btn" onclick="previousQuestion()" disabled>Previous</button>
+            <button class="nav-button" id="next-btn" onclick="nextQuestion()">Next</button>
+            <button class="nav-button" id="submit-btn" onclick="submitTest()" style="background-color: #38a169; color: white;">Submit</button>
+            <button class="nav-button" onclick="returnToUpload()">New File</button>
+        </div>
+    </div>
+
+    <div class="results-screen" id="results-screen">
+        <div class="results-header">
+            <div class="results-title">Test Results</div>
+            <div class="results-subtitle">Review your selected answers</div>
+        </div>
+        
+        <div class="answer-summary" id="answer-summary">
+            <!-- Results will be populated by JavaScript -->
+        </div>
+        
+        <div class="results-actions">
+            <button class="btn btn-primary btn-large" onclick="returnToTest()">Back to Test</button>
+            <button class="btn btn-secondary btn-large" onclick="returnToUpload()">Upload New File</button>
+        </div>
+    </div>
+
+    <script>
+        let currentQuestionIndex = 0;
+        let toeflData = null;
+        let selectedAnswers = {};
+
+        // 샘플 JSON 템플릿 (형식만 포함)
+        const sampleTemplate = {
+            "passage": {
+                "title": "Passage Title Here",
+                "content": [
+                    "First paragraph of the passage...",
+                    "Second paragraph of the passage...",
+                    "Third paragraph of the passage..."
+                ]
+            },
+            "questions": [
+                {
+                    "question": "Your question here?",
+                    "options": [
+                        "Option A",
+                        "Option B",
+                        "Option C",
+                        "Option D"
+                    ]
+                },
+                {
+                    "type": "summary",
+                    "question": "Complete the summary by selecting the THREE answer choices that express the most important ideas in the passage. Some sentences do not belong in the summary because they express ideas that are not presented in the passage or are minor ideas in the passage. This question is worth 2 points.",
+                    "intro": "Introductory sentence for the summary...",
+                    "options": [
+                        "Summary option 1",
+                        "Summary option 2", 
+                        "Summary option 3",
+                        "Summary option 4",
+                        "Summary option 5",
+                        "Summary option 6"
+                    ]
+                }
+            ]
+        };
+
+        // 파일 업로드 이벤트 처리
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (file.type !== 'application/json') {
+                alert('Please upload a valid JSON file.');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const jsonData = JSON.parse(e.target.result);
+                    validateAndLoadData(jsonData);
+                } catch (error) {
+                    alert('Error parsing JSON file. Please check the file format.');
+                    console.error('JSON parsing error:', error);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // JSON 데이터 검증 및 로드
+        function validateAndLoadData(jsonData) {
+            // 기본 구조 검증
+            if (!jsonData.passage || !jsonData.questions) {
+                alert('Invalid JSON structure. Please ensure you have "passage" and "questions" fields.');
+                return;
+            }
+
+            if (!jsonData.passage.title || !jsonData.passage.content || !Array.isArray(jsonData.passage.content)) {
+                alert('Invalid passage structure. Please check the sample format.');
+                return;
+            }
+
+            if (!Array.isArray(jsonData.questions) || jsonData.questions.length === 0) {
+                alert('Invalid questions structure. Please check the sample format.');
+                return;
+            }
+
+            // 문제 구조 검증
+            for (let i = 0; i < jsonData.questions.length; i++) {
+                const q = jsonData.questions[i];
+                if (!q.question || !q.options || !Array.isArray(q.options)) {
+                    alert(`Invalid question structure at question ${i + 1}. Please check the sample format.`);
+                    return;
+                }
+            }
+
+            // 검증 통과 시 데이터 로드
+            loadData(jsonData);
+            showTestScreen();
+        }
+
+        // 드래그 앤 드롭 이벤트
+        const uploadArea = document.getElementById('file-upload-area');
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                document.getElementById('file-input').files = files;
+                handleFileUpload({ target: { files: files } });
+            }
+        });
+
+        // 샘플 JSON 다운로드
+        function downloadSampleJson() {
+            const dataStr = JSON.stringify(sampleTemplate, null, 4);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = 'toefl_reading_sample.json';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // 화면 전환 함수
+        function showTestScreen() {
+            document.getElementById('upload-screen').style.display = 'none';
+            document.getElementById('test-screen').style.display = 'block';
+        }
+
+        function returnToUpload() {
+            document.getElementById('test-screen').style.display = 'none';
+            document.getElementById('results-screen').style.display = 'none';
+            document.getElementById('upload-screen').style.display = 'flex';
+            
+            // 데이터 초기화
+            toeflData = null;
+            selectedAnswers = {};
+            currentQuestionIndex = 0;
+            document.getElementById('file-input').value = '';
+        }
+
+        function loadData(jsonData) {
+            toeflData = jsonData;
+            selectedAnswers = {};
+            currentQuestionIndex = 0;
+            
+            displayPassage();
+            displayQuestion();
+            updateNavigation();
+            updateProgress();
+        }
+
+        function displayQuestion() {
+            const questionNumElement = document.getElementById('question-num');
+            const questionTextElement = document.getElementById('question-text');
+            const optionsContainer = document.getElementById('options-container');
+            
+            const question = toeflData.questions[currentQuestionIndex];
+            
+            questionNumElement.textContent = currentQuestionIndex + 1;
+            questionTextElement.textContent = question.question;
+            
+            optionsContainer.innerHTML = '';
+            
+            if (question.type === 'summary') {
+                // Summary question display
+                const summaryContainer = document.createElement('div');
+                summaryContainer.className = 'summary-container';
+                
+                const summaryHeader = document.createElement('div');
+                summaryHeader.className = 'summary-header';
+                summaryHeader.textContent = 'Summary Question';
+                summaryContainer.appendChild(summaryHeader);
+                
+                if (question.intro) {
+                    const introText = document.createElement('div');
+                    introText.className = 'summary-instruction';
+                    introText.innerHTML = `<strong>Introductory sentence:</strong> ${question.intro}`;
+                    summaryContainer.appendChild(introText);
+                }
+                
+                const selectedCount = selectedAnswers[currentQuestionIndex] ? selectedAnswers[currentQuestionIndex].length : 0;
+                const counterDiv = document.createElement('div');
+                counterDiv.className = 'summary-counter';
+                counterDiv.textContent = `Selected: ${selectedCount}/3`;
+                summaryContainer.appendChild(counterDiv);
+                
+                const summaryOptions = document.createElement('div');
+                summaryOptions.className = 'summary-options';
+                
+                question.options.forEach((option, index) => {
+                    const optionDiv = document.createElement('div');
+                    optionDiv.className = 'summary-option';
+                    optionDiv.onclick = () => selectSummaryOption(index);
+                    
+                    const isSelected = selectedAnswers[currentQuestionIndex] && 
+                                     selectedAnswers[currentQuestionIndex].includes(index);
+                    if (isSelected) {
+                        optionDiv.classList.add('selected');
+                    }
+                    
+                    optionDiv.innerHTML = `
+                        <div class="summary-checkbox"></div>
+                        <div class="option-text">${option}</div>
+                    `;
+                    
+                    summaryOptions.appendChild(optionDiv);
+                });
+                
+                summaryContainer.appendChild(summaryOptions);
+                optionsContainer.appendChild(summaryContainer);
+                
+            } else {
+                // Regular multiple choice question
+                question.options.forEach((option, index) => {
+                    const optionDiv = document.createElement('div');
+                    optionDiv.className = 'option';
+                    optionDiv.onclick = () => selectOption(index);
+                    
+                    const isSelected = selectedAnswers[currentQuestionIndex] === index;
+                    if (isSelected) {
+                        optionDiv.classList.add('selected');
+                    }
+                    
+                    optionDiv.innerHTML = `
+                        <div class="option-radio"></div>
+                        <div class="option-text">${option}</div>
+                    `;
+                    
+                    optionsContainer.appendChild(optionDiv);
+                });
+            }
+        }
+
+        function selectOption(optionIndex) {
+            selectedAnswers[currentQuestionIndex] = optionIndex;
+            displayQuestion();
+        }
+
+        function selectSummaryOption(optionIndex) {
+            if (!selectedAnswers[currentQuestionIndex]) {
+                selectedAnswers[currentQuestionIndex] = [];
+            }
+            
+            const currentSelections = selectedAnswers[currentQuestionIndex];
+            const index = currentSelections.indexOf(optionIndex);
+            
+            if (index > -1) {
+                // Already selected, remove it
+                currentSelections.splice(index, 1);
+            } else {
+                // Not selected, add it (but only if less than 3 selected)
+                if (currentSelections.length < 3) {
+                    currentSelections.push(optionIndex);
+                }
+            }
+            
+            displayQuestion();
+        }
+
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                displayQuestion();
+                updateNavigation();
+                updateProgress();
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < toeflData.questions.length - 1) {
+                currentQuestionIndex++;
+                displayQuestion();
+                updateNavigation();
+                updateProgress();
+            }
+        }
+
+        function submitTest() {
+            if (confirm('Are you sure you want to submit your test? You can review your answers after submission.')) {
+                showResultsScreen();
+            }
+        }
+
+        function showResultsScreen() {
+            document.getElementById('test-screen').style.display = 'none';
+            document.getElementById('results-screen').style.display = 'block';
+            displayResults();
+        }
+
+        function returnToTest() {
+            document.getElementById('results-screen').style.display = 'none';
+            document.getElementById('test-screen').style.display = 'block';
+        }
+
+        function displayResults() {
+            const summaryContainer = document.getElementById('answer-summary');
+            summaryContainer.innerHTML = '';
+
+            toeflData.questions.forEach((question, index) => {
+                const resultDiv = document.createElement('div');
+                resultDiv.className = 'question-result';
+
+                const headerDiv = document.createElement('div');
+                headerDiv.className = 'question-result-header';
+                
+                const numberSpan = document.createElement('span');
+                numberSpan.className = 'question-result-number';
+                numberSpan.textContent = `Question ${index + 1}`;
+                headerDiv.appendChild(numberSpan);
+
+                if (question.type === 'summary') {
+                    const typeSpan = document.createElement('span');
+                    typeSpan.className = 'question-result-type';
+                    typeSpan.textContent = 'SUMMARY';
+                    headerDiv.appendChild(typeSpan);
+                }
+
+                resultDiv.appendChild(headerDiv);
+
+                const questionText = document.createElement('div');
+                questionText.className = 'question-result-text';
+                questionText.textContent = question.question;
+                resultDiv.appendChild(questionText);
+
+                const selectedAnswer = selectedAnswers[index];
+
+                if (question.type === 'summary') {
+                    // Summary question results
+                    if (selectedAnswer && selectedAnswer.length > 0) {
+                        const answerDiv = document.createElement('div');
+                        answerDiv.className = 'selected-answer';
+                        
+                        const labelDiv = document.createElement('div');
+                        labelDiv.className = 'selected-answer-label';
+                        labelDiv.textContent = `Selected ${selectedAnswer.length}/3 answers:`;
+                        answerDiv.appendChild(labelDiv);
+
+                        const selectionsDiv = document.createElement('div');
+                        selectionsDiv.className = 'summary-selections';
+
+                        selectedAnswer.forEach(optionIndex => {
+                            const selectionDiv = document.createElement('div');
+                            selectionDiv.className = 'summary-selection-item';
+                            selectionDiv.textContent = `• ${question.options[optionIndex]}`;
+                            selectionsDiv.appendChild(selectionDiv);
+                        });
+
+                        answerDiv.appendChild(selectionsDiv);
+                        resultDiv.appendChild(answerDiv);
+                    } else {
+                        const noAnswerDiv = document.createElement('div');
+                        noAnswerDiv.className = 'no-answer';
+                        noAnswerDiv.textContent = 'No answer selected';
+                        resultDiv.appendChild(noAnswerDiv);
+                    }
+                } else {
+                    // Regular multiple choice results
+                    if (selectedAnswer !== undefined) {
+                        const answerDiv = document.createElement('div');
+                        answerDiv.className = 'selected-answer';
+                        
+                        const labelDiv = document.createElement('div');
+                        labelDiv.className = 'selected-answer-label';
+                        labelDiv.textContent = 'Selected Answer:';
+                        answerDiv.appendChild(labelDiv);
+
+                        const textDiv = document.createElement('div');
+                        textDiv.className = 'selected-answer-text';
+                        textDiv.textContent = question.options[selectedAnswer];
+                        answerDiv.appendChild(textDiv);
+
+                        resultDiv.appendChild(answerDiv);
+                    } else {
+                        const noAnswerDiv = document.createElement('div');
+                        noAnswerDiv.className = 'no-answer';
+                        noAnswerDiv.textContent = 'No answer selected';
+                        resultDiv.appendChild(noAnswerDiv);
+                    }
+                }
+
+                summaryContainer.appendChild(resultDiv);
+            });
+        }
+
+        function updateNavigation() {
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            
+            prevBtn.disabled = currentQuestionIndex === 0;
+            nextBtn.disabled = currentQuestionIndex === toeflData.questions.length - 1;
+        }
+
+        function updateProgress() {
+            document.getElementById('current-question').textContent = currentQuestionIndex + 1;
+            document.getElementById('total-questions').textContent = toeflData.questions.length;
+        }
+
+        function displayPassage() {
+            const titleElement = document.getElementById('passage-title');
+            const contentElement = document.getElementById('passage-content');
+            
+            titleElement.textContent = toeflData.passage.title;
+            contentElement.innerHTML = '';
+            
+            toeflData.passage.content.forEach(paragraph => {
+                const p = document.createElement('p');
+                p.textContent = paragraph;
+                contentElement.appendChild(p);
+            });
+        }
+    </script>
+</body>
+</html>
